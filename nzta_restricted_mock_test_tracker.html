@@ -1,0 +1,2182 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NZTA Restricted Test Tracker (Pre-2027)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            nzblue: {
+              500: '#0284c7',
+              600: '#0369a1',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    /* Custom touch & ergonomic refinements */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      overscroll-behavior-y: contain;
+    }
+    /* Custom scrollbar hiding for horizontal quick bars */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Ensure minimum 48px touch targets on interactive controls */
+    .touch-btn {
+      min-height: 48px;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-sky-500 selection:text-white pb-24">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 py-3">
+    <div class="max-w-2xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-sky-600 flex items-center justify-center text-white font-extrabold shadow-sm">
+          <i class="fa-solid fa-car-side"></i>
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight tracking-tight">NZTA Restricted Tracker</h1>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Class 1 Practical • Pre-2027 Rules</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Theme" class="w-10 h-10 rounded-xl bg-slate-200/80 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-300 hover:bg-slate-300 dark:hover:bg-slate-700 transition">
+          <i id="themeIcon" class="fa-solid fa-sun"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast / Inline Notification Banner (Replaces alert) -->
+  <div id="toastContainer" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+  <!-- Main Content Container -->
+  <main class="max-w-2xl mx-auto px-4 pt-4">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: HOME / LIVE TEST RUNNER                                      -->
+    <!-- =================================================================== -->
+    <section id="tab-live" class="tab-section space-y-4">
+
+      <!-- HOME & ROUTE LAUNCHER VIEW (Shown when no test is active) -->
+      <div id="liveSetupView" class="space-y-4">
+
+        <!-- Candidate Name + Prominent Ad-Hoc Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3.5">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Candidate Name</label>
+            <input type="text" id="candidateNameInput" value="Sister" placeholder="e.g., Chloe" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-base font-medium focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+
+          <!-- Prominent Ad-Hoc / Make It Up As You Go Button -->
+          <button onclick="startAdHocLiveTest()" class="touch-btn w-full rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 active:scale-[0.99] text-white p-4 shadow-lg shadow-sky-600/20 flex items-center justify-between gap-3 transition text-left">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+              </div>
+              <div>
+                <div class="text-base font-extrabold leading-snug">Ad-Hoc / Make It Up As You Go</div>
+                <div class="text-xs text-sky-100/90">Start immediately with zero route setup & log turns on the fly</div>
+              </div>
+            </div>
+            <i class="fa-solid fa-play text-lg shrink-0"></i>
+          </button>
+
+          <!-- Pre-Drive Safety Check Accordion -->
+          <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 p-3">
+            <button type="button" onclick="togglePreDrive()" class="w-full flex items-center justify-between text-left">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-check text-emerald-500"></i>
+                <span class="font-semibold text-xs sm:text-sm">Pre-Drive Vehicle Check (Optional)</span>
+              </div>
+              <span id="preDriveBadge" class="text-xs font-semibold px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">0/6 Checked</span>
+            </button>
+
+            <div id="preDriveChecklist" class="hidden mt-3 pt-3 border-t border-slate-200 dark:border-slate-700 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Pre-Programmed & Saved Route Selector Cards -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-map-location-dot text-sky-500"></i> Select a Route to Start
+            </h2>
+            <button onclick="switchTab('routes')" class="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline">
+              + Builder & Rules
+            </button>
+          </div>
+          <div id="homeRouteCardsContainer" class="space-y-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Quick Rules Reminder Card -->
+        <div class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 text-sm space-y-1.5">
+          <div class="font-bold text-amber-600 dark:text-amber-400 flex items-center gap-2">
+            <i class="fa-solid fa-circle-info"></i> NZTA Pre-2027 Pass/Fail Thresholds
+          </div>
+          <ul class="text-xs text-slate-700 dark:text-slate-300 space-y-1 list-disc pl-4">
+            <li><strong>Stage 1 (~10 mins, ≤60 km/h):</strong> Max <strong>1</strong> Critical Error allowed.</li>
+            <li><strong>Whole Test (~45 mins, 50–100 km/h):</strong> Max <strong>2</strong> Critical Errors total.</li>
+            <li><strong>Immediate Fail:</strong> 0 allowed at any point during the test.</li>
+            <li><strong>Task Competency:</strong> Must achieve ≥80% across assessable task items.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ACTIVE TEST VIEW (Shown during a live test) -->
+      <div id="liveActiveView" class="hidden space-y-3 pb-24">
+
+        <!-- Live Telemetry & Error Counters Card -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <!-- Top Row: Stage Pill, Timer, Pause -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="liveStageBadge" class="px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-sky-600 text-white">
+                Stage 1
+              </span>
+              <span id="liveStageSpeedHint" class="text-xs font-medium text-slate-500 dark:text-slate-400">≤60 km/h • 10m</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <div id="liveTimerDisplay" class="font-mono text-xl font-extrabold tracking-tight text-slate-900 dark:text-white bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-xl">
+                00:00
+              </div>
+              <button onclick="toggleTimerPause()" id="timerPauseBtn" class="w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-800 flex items-center justify-center text-slate-700 dark:text-slate-200" aria-label="Pause or Resume Timer">
+                <i class="fa-solid fa-pause"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Error Status Counters -->
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div id="s1CritBox" class="rounded-xl p-2 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+              <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Stage 1 Crit</div>
+              <div id="s1CritCount" class="text-lg font-extrabold text-slate-900 dark:text-white">0 / 1</div>
+            </div>
+            <div id="totalCritBox" class="rounded-xl p-2 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+              <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Total Crit</div>
+              <div id="totalCritCount" class="text-lg font-extrabold text-slate-900 dark:text-white">0 / 2</div>
+            </div>
+            <div id="immFailBox" class="rounded-xl p-2 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+              <div class="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">Imm. Fail</div>
+              <div id="immFailCount" class="text-lg font-extrabold text-slate-900 dark:text-white">0 / 1</div>
+            </div>
+          </div>
+
+          <!-- Instant Error Logging Buttons (Between or during tasks) -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="openErrorModal('critical')" class="touch-btn rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm py-3 px-3 flex items-center justify-center gap-2 shadow-sm transition">
+              <i class="fa-solid fa-triangle-exclamation"></i> + Critical Error
+            </button>
+            <button onclick="openErrorModal('immediate')" class="touch-btn rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-[0.98] text-white font-extrabold text-sm py-3 px-3 flex items-center justify-center gap-2 shadow-sm transition">
+              <i class="fa-solid fa-octagon-exclamation fa-ban"></i> + Immediate Fail
+            </button>
+          </div>
+        </div>
+
+        <!-- Stage Transition & Finish Controls -->
+        <div class="flex items-center gap-2">
+          <button id="stageTransitionBtn" onclick="triggerStage1Checkpoint()" class="touch-btn flex-1 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm py-3 px-3 flex items-center justify-center gap-2 shadow-sm">
+            <i class="fa-solid fa-forward-step"></i> Finish Stage 1 → Stage 2
+          </button>
+          <button onclick="openFinishConfirmModal()" class="touch-btn rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm py-3 px-4 flex items-center justify-center gap-2 shadow-sm">
+            <i class="fa-solid fa-flag-checkered"></i> End Test
+          </button>
+        </div>
+
+        <!-- Planned Route Checkpoints (If using a planned route) -->
+        <div id="plannedCheckpointsWrapper" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" id="plannedStageTitle">Stage 1 Planned Tasks</h3>
+            <span id="plannedProgressText" class="text-xs font-semibold text-sky-500">0 / 0 Done</span>
+          </div>
+          <div id="liveCheckpointList" class="space-y-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Live Activity Feed (Recorded Tasks & Errors) -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Live Session Log</h3>
+            <span id="liveLogCount" class="text-xs font-semibold text-slate-400">0 entries</span>
+          </div>
+          <div id="liveSessionLogList" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+            <p class="text-xs text-slate-400 italic py-2 text-center">Tap a checkpoint above or use the Quick Task bar below to log a manoeuvre.</p>
+          </div>
+        </div>
+
+        <!-- STICKY QUICK AD-HOC TASK BAR (Always accessible during active test) -->
+        <div class="fixed bottom-16 left-0 right-0 z-20 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-3 py-2.5 shadow-xl">
+          <div class="max-w-2xl mx-auto">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5 flex items-center justify-between">
+              <span><i class="fa-solid fa-bolt text-amber-400 mr-1"></i> Quick Ad-Hoc Task (Tap on the fly)</span>
+              <span>Opens Mirror & Check Pad</span>
+            </div>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-0.5">
+              <button onclick="openTaskModal({ taskType: 'Left Turn', isAdHoc: true })" class="touch-btn shrink-0 rounded-xl bg-sky-600/15 dark:bg-sky-500/20 border border-sky-500/40 text-sky-700 dark:text-sky-300 font-bold text-xs px-3.5 py-2.5 flex items-center gap-1.5 active:scale-95 transition">
+                <i class="fa-solid fa-arrow-turn-up -rotate-90"></i> Left Turn
+              </button>
+              <button onclick="openTaskModal({ taskType: 'Right Turn', isAdHoc: true })" class="touch-btn shrink-0 rounded-xl bg-sky-600/15 dark:bg-sky-500/20 border border-sky-500/40 text-sky-700 dark:text-sky-300 font-bold text-xs px-3.5 py-2.5 flex items-center gap-1.5 active:scale-95 transition">
+                <i class="fa-solid fa-arrow-turn-up rotate-90"></i> Right Turn
+              </button>
+              <button onclick="openTaskModal({ taskType: 'Roundabout', isAdHoc: true })" class="touch-btn shrink-0 rounded-xl bg-indigo-600/15 dark:bg-indigo-500/20 border border-indigo-500/40 text-indigo-700 dark:text-indigo-300 font-bold text-xs px-3.5 py-2.5 flex items-center gap-1.5 active:scale-95 transition">
+                <i class="fa-solid fa-arrows-spin"></i> Roundabout
+              </button>
+              <button onclick="openTaskModal({ taskType: 'Lane Change Left', isAdHoc: true })" class="touch-btn shrink-0 rounded-xl bg-emerald-600/15 dark:bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs px-3.5 py-2.5 flex items-center gap-1.5 active:scale-95 transition">
+                <i class="fa-solid fa-angles-left"></i> Lane Chg L
+              </button>
+              <button onclick="openTaskModal({ taskType: 'Lane Change Right', isAdHoc: true })" class="touch-btn shrink-0 rounded-xl bg-emerald-600/15 dark:bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 font-bold text-xs px-3.5 py-2.5 flex items-center gap-1.5 active:scale-95 transition">
+                <i class="fa-solid fa-angles-right"></i> Lane Chg R
+              </button>
+              <button onclick="openTaskModal({ taskType: 'Reverse Parallel Park', isAdHoc: true })" class="touch-btn shrink-0 rounded-xl bg-purple-600/15 dark:bg-purple-500/20 border border-purple-500/40 text-purple-700 dark:text-purple-300 font-bold text-xs px-3.5 py-2.5 flex items-center gap-1.5 active:scale-95 transition">
+                <i class="fa-solid fa-square-parking"></i> Parallel Park
+              </button>
+              <button onclick="openTaskModal({ taskType: 'Three-Point Turn', isAdHoc: true })" class="touch-btn shrink-0 rounded-xl bg-purple-600/15 dark:bg-purple-500/20 border border-purple-500/40 text-purple-700 dark:text-purple-300 font-bold text-xs px-3.5 py-2.5 flex items-center gap-1.5 active:scale-95 transition">
+                <i class="fa-solid fa-rotate-left"></i> 3-Pt Turn
+              </button>
+              <button onclick="openTaskModal({ taskType: 'Merging Lanes', isAdHoc: true })" class="touch-btn shrink-0 rounded-xl bg-amber-600/15 dark:bg-amber-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300 font-bold text-xs px-3.5 py-2.5 flex items-center gap-1.5 active:scale-95 transition">
+                <i class="fa-solid fa-code-merge"></i> Merge
+              </button>
+              <button onclick="openTaskModal({ taskType: 'Straight Drive', isAdHoc: true })" class="touch-btn shrink-0 rounded-xl bg-slate-600/15 dark:bg-slate-700/50 border border-slate-500/40 text-slate-700 dark:text-slate-300 font-bold text-xs px-3.5 py-2.5 flex items-center gap-1.5 active:scale-95 transition">
+                <i class="fa-solid fa-road"></i> Straight
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- END-OF-TEST SCORECARD VIEW (Shown immediately upon completing a test) -->
+      <div id="liveScorecardView" class="hidden space-y-4">
+        <!-- Populated dynamically by renderScorecard() -->
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: ROUTE BUILDER & NZTA REFERENCE                               -->
+    <!-- =================================================================== -->
+    <section id="tab-routes" class="tab-section hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-extrabold">Route Builder & NZTA Rules</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Create/edit routes, backup JSON & view pre-2027 criteria</p>
+        </div>
+        <button onclick="openRouteEditor()" class="touch-btn rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm px-4 py-2.5 flex items-center gap-2 shadow-sm">
+          <i class="fa-solid fa-plus"></i> New Route
+        </button>
+      </div>
+
+      <!-- Saved Routes List -->
+      <div id="routesListContainer" class="space-y-3">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Route Editor Modal / Inline Drawer -->
+      <div id="routeEditorCard" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-4 border-2 border-sky-500/50 shadow-xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <h3 id="routeEditorTitle" class="text-lg font-bold">Create New Route</h3>
+          <button onclick="closeRouteEditor()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <input type="hidden" id="editRouteId" />
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Route Name</label>
+          <input type="text" id="editRouteName" placeholder="e.g., Porirua Loop A or Kilbirnie Coastal" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm font-semibold" />
+        </div>
+
+        <!-- Stage Selector Tabs inside Editor -->
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+          <button type="button" id="editorStage1Tab" onclick="switchEditorStage(1)" class="py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 shadow-sm text-sky-600 dark:text-sky-400">
+            Stage 1 (≤60 km/h)
+          </button>
+          <button type="button" id="editorStage2Tab" onclick="switchEditorStage(2)" class="py-2 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400">
+            Stage 2 (50–100 km/h)
+          </button>
+        </div>
+
+        <!-- Add Checkpoint Form -->
+        <div class="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2.5">
+          <div class="text-xs font-bold text-slate-500 dark:text-slate-400">Add Task to <span id="editorCurrentStageLabel" class="text-sky-500">Stage 1</span></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="newCpTaskType" class="rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium">
+              <option value="Left Turn">Left Turn (Give Way / Stop / Lights)</option>
+              <option value="Right Turn">Right Turn (Give Way / Stop / Flush)</option>
+              <option value="Roundabout">Roundabout (Left / Straight / Right)</option>
+              <option value="Lane Change Left">Lane Change Left</option>
+              <option value="Lane Change Right">Lane Change Right</option>
+              <option value="Reverse Parallel Park">Reverse Parallel Park (Max 4 moves)</option>
+              <option value="Three-Point Turn">Three-Point Turn (Substitute)</option>
+              <option value="Merging Lanes">Merging Lanes</option>
+              <option value="Straight Drive">Straight Drive (Speed / Following)</option>
+            </select>
+            <select id="newCpSpeed" class="rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm font-medium">
+              <option value="50 km/h">50 km/h Urban</option>
+              <option value="30 km/h">30 km/h School / Roadworks</option>
+              <option value="60 km/h">60 km/h Arterial</option>
+              <option value="70 km/h">70 km/h Transition</option>
+              <option value="80 km/h">80 km/h Expressway / Rural</option>
+              <option value="100 km/h">100 km/h Open Road</option>
+            </select>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="newCpLabel" placeholder="Street / Intersection (e.g., Left onto Cobham Dr)" class="flex-1 rounded-xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2.5 text-sm" />
+            <button type="button" onclick="addCheckpointToEditor()" class="touch-btn rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm px-4">
+              Add
+            </button>
+          </div>
+        </div>
+
+        <!-- Checkpoints List in Editor -->
+        <div id="editorCheckpointsList" class="space-y-2 max-h-64 overflow-y-auto">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="saveRouteFromEditor()" class="touch-btn flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm py-3">
+            Save Route
+          </button>
+          <button type="button" onclick="closeRouteEditor()" class="touch-btn rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-sm px-4 py-3">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <!-- NZTA Rules Quick Reference (Pre-2027 Restricted) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-base text-sky-600 dark:text-sky-400 flex items-center gap-2">
+            <i class="fa-solid fa-book-open"></i> NZTA Restricted Reference (Pre-Jan 2027)
+          </h3>
+          <button type="button" onclick="toggleRulesReference()" class="text-xs font-bold text-slate-500 dark:text-slate-400 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+            Toggle
+          </button>
+        </div>
+        <div id="rulesReferenceBody" class="space-y-3 text-xs text-slate-700 dark:text-slate-300">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1">
+            <div class="font-extrabold text-sm">Two-Stage Structure (~45 Mins)</div>
+            <p><strong>Stage 1 (~10m, ≤60 km/h):</strong> Max <strong>1</strong> Critical Error to advance to Stage 2.</p>
+            <p><strong>Stage 2 (~35m, 50–100 km/h):</strong> Max <strong>2</strong> Critical Errors total across both stages; 0 Immediate Fails; ≥80% task item score.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 space-y-1">
+            <div class="font-extrabold text-amber-600 dark:text-amber-400">Critical Errors (Max 1 S1 / Max 2 Total)</div>
+            <ul class="list-disc pl-4 space-y-0.5">
+              <li>Too fast (5–9 km/h over for &lt;5s) or too slow (&gt;10 km/h under holding traffic / &gt;5s hesitation).</li>
+              <li>Not looking (missing mirrors/blind spot) or not signalling (or &lt;3s / leaving signal on).</li>
+              <li>Blocking pedestrian crossing/cycle lane, 1-wheel kerb mount, stalling, or incomplete Stop sign stop.</li>
+            </ul>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 space-y-1">
+            <div class="font-extrabold text-rose-600 dark:text-rose-400">Immediate Failure Errors (0 Allowed)</div>
+            <ul class="list-disc pl-4 space-y-0.5">
+              <li>Supervisor verbal/physical intervention, speeding (≥10 km/h over or ≥5 km/h for ≥5s).</li>
+              <li>Failing to give way, failing to comply with red light/Stop sign, or stopping in a dangerous position.</li>
+              <li>Collision, 2+ wheel kerb mount, or inability to follow instructions / dangerous action.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: PREVIOUS TESTS & ANALYTICS                                   -->
+    <!-- =================================================================== -->
+    <section id="tab-library" class="tab-section hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-extrabold">Test Library</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Past mock tests, focus areas & JSON backup</p>
+        </div>
+      </div>
+
+      <!-- Focus Areas / Weak-Spot Analytics Card -->
+      <div id="focusAreasCard" class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-bullseye"></i> Focus Areas for Next Drive
+          </h3>
+          <span id="totalTestsBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800">0 Tests</span>
+        </div>
+        <div id="focusAreasContent" class="text-sm text-slate-600 dark:text-slate-300">
+          Complete a mock test to see missed mirrors, blind spots, and recurring faults.
+        </div>
+      </div>
+
+      <!-- Completed Tests List -->
+      <div id="pastTestsList" class="space-y-3">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Past Test Detail Modal/Drawer -->
+      <div id="pastTestDetailView" class="hidden space-y-4">
+        <!-- Populated dynamically when viewing a specific past test -->
+      </div>
+
+      <!-- JSON Backup & Restore (For GitHub Pages / Offline portability) -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-2">
+          <i class="fa-solid fa-database"></i> Data Backup & Restore (JSON)
+        </h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          All routes and test results stay safely in your browser's local storage. Export a backup file anytime or transfer between phones.
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="exportDataJSON()" class="touch-btn rounded-xl bg-slate-800 dark:bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs py-3 px-3 flex items-center justify-center gap-2 border border-slate-700">
+            <i class="fa-solid fa-download text-sky-400"></i> Export JSON
+          </button>
+          <label class="touch-btn rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs py-3 px-3 flex items-center justify-center gap-2 border border-slate-300 dark:border-slate-700 cursor-pointer">
+            <i class="fa-solid fa-upload text-emerald-500"></i> Import JSON
+            <input type="file" id="importJsonInput" accept=".json" onchange="importDataJSON(event)" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: NZTA RULES CHEAT SHEET (PRE-2027)                            -->
+    <!-- =================================================================== -->
+    <section id="tab-rules" class="tab-section hidden space-y-4">
+      <div>
+        <h2 class="text-xl font-extrabold">NZTA Restricted Rules</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Current Class 1 Testing Officer Guide (Pre-Jan 2027 rules)</p>
+      </div>
+
+      <!-- Stage Structure -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2.5">
+        <h3 class="font-bold text-base text-sky-600 dark:text-sky-400 flex items-center gap-2">
+          <i class="fa-solid fa-layer-group"></i> Two-Stage Test Structure (~45 Mins)
+        </h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <div class="font-extrabold text-sm mb-1">Stage 1 (~10 Minutes)</div>
+            <p class="text-slate-600 dark:text-slate-300">Basic vehicle control in ≤60 km/h zones. Includes left/right turns, roundabouts, and reverse parallel park (or 3-pt turn). <strong>Max 1 Critical Error</strong> to proceed to Stage 2.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700">
+            <div class="font-extrabold text-sm mb-1">Stage 2 (~35 Minutes)</div>
+            <p class="text-slate-600 dark:text-slate-300">Higher-speed & complex traffic (50–100 km/h). Includes lane changes, multi-lane intersections, merging, and open road/arterial driving. <strong>Max 2 Critical Errors total</strong> across both stages.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Critical Errors List -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-amber-500/40 space-y-2.5">
+        <h3 class="font-bold text-base text-amber-600 dark:text-amber-400 flex items-center gap-2">
+          <i class="fa-solid fa-triangle-exclamation"></i> Critical Errors (Max 1 in S1, Max 2 Total)
+        </h3>
+        <ul class="text-xs text-slate-700 dark:text-slate-300 space-y-1.5 list-disc pl-4">
+          <li><strong>Too fast:</strong> 5–9 km/h over speed limit for less than 5 seconds.</li>
+          <li><strong>Too slow:</strong> &gt;10 km/h under limit holding up traffic, or &gt;5s unnecessary hesitation at gap.</li>
+          <li><strong>Not looking:</strong> Failing to check mirrors/blind spot before turning, diverging, or lane changing.</li>
+          <li><strong>Not signalling:</strong> Failing to signal for ≥3 seconds before turning/diverging/lane changing, or leaving signal on.</li>
+          <li><strong>Blocking pedestrian crossing:</strong> Stopping across a marked crossing or cycle lane.</li>
+          <li><strong>Mounting kerb:</strong> One wheel mounts kerb during turn or reverse parallel park.</li>
+          <li><strong>Stalling:</strong> Stalling vehicle in traffic (automatic or manual).</li>
+          <li><strong>Incomplete stop:</strong> Wheels do not come to a complete stop at a Stop sign (when safe).</li>
+          <li><strong>Other illegal action:</strong> Following distance 1–2s (instead of 2s dry / 4s wet), turning into wrong lane.</li>
+        </ul>
+      </div>
+
+      <!-- Immediate Failure Errors List -->
+      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-rose-500/40 space-y-2.5">
+        <h3 class="font-bold text-base text-rose-600 dark:text-rose-400 flex items-center gap-2">
+          <i class="fa-solid fa-ban"></i> Immediate Failure Errors (0 Allowed)
+        </h3>
+        <ul class="text-xs text-slate-700 dark:text-slate-300 space-y-1.5 list-disc pl-4">
+          <li><strong>Testing Officer / Supervisor intervention:</strong> Verbal warning or physical intervention to prevent danger/illegality.</li>
+          <li><strong>Speeding:</strong> ≥10 km/h over limit at any time, OR ≥5 km/h over limit for ≥5 seconds.</li>
+          <li><strong>Failing to give way:</strong> Forcing another vehicle/pedestrian to brake or swerve.</li>
+          <li><strong>Failing to comply with signs/signals:</strong> Running red/amber light (when safe to stop) or failing to stop at Stop sign creating hazard.</li>
+          <li><strong>Stopping in dangerous position:</strong> Stopping on railway tracks, blind crest, or blocking live lane.</li>
+          <li><strong>Collision / Kerb mount:</strong> Hitting any object/vehicle or mounting kerb with 2+ wheels.</li>
+          <li><strong>Inability to follow instructions / Other dangerous action:</strong> Driving significantly below standard or endangering road users.</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- BOTTOM NAVIGATION BAR (3 TABS)                                        -->
+  <!-- ===================================================================== -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-2xl mx-auto grid grid-cols-3 h-16">
+      <button onclick="switchTab('live')" id="nav-live" class="nav-btn flex flex-col items-center justify-center gap-1 text-sky-600 dark:text-sky-400 font-bold">
+        <i class="fa-solid fa-house-flag text-lg"></i>
+        <span class="text-[11px]">Home / Test</span>
+      </button>
+      <button onclick="switchTab('library')" id="nav-library" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium">
+        <i class="fa-solid fa-clock-rotate-left text-lg"></i>
+        <span class="text-[11px]">Previous Tests</span>
+      </button>
+      <button onclick="switchTab('routes')" id="nav-routes" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-500 dark:text-slate-400 font-medium">
+        <i class="fa-solid fa-route text-lg"></i>
+        <span class="text-[11px]">Routes & Rules</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: INTERACTIVE TASK ASSESSMENT POP-UP (MIRRORS, BLIND SPOTS)    -->
+  <!-- ===================================================================== -->
+  <div id="taskAssessmentModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+
+      <!-- Modal Header -->
+      <div class="px-4 py-3.5 bg-slate-50 dark:bg-slate-800/90 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="modalTaskBadge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded bg-sky-600 text-white">Assessable Task</span>
+            <span id="modalTaskTime" class="text-xs font-mono text-slate-400">04:12</span>
+          </div>
+          <h3 id="modalTaskTitle" class="text-lg font-extrabold mt-0.5">Left Turn</h3>
+          <p id="modalTaskSubtitle" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        </div>
+        <button onclick="closeTaskModal()" class="w-10 h-10 rounded-xl bg-slate-200 dark:bg-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-200">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="p-4 overflow-y-auto space-y-4 flex-1">
+
+        <!-- SECTION A: COCKPIT MIRROR & BLIND SPOT CHECK PAD -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-eye"></i> Mirrors & Blind Spots Checked
+            </label>
+            <button type="button" onclick="selectAllRequiredChecks()" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg">
+              <i class="fa-solid fa-check-double mr-1"></i>Tick Required
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Tap each mirror/head check you observe. <span class="text-sky-500 font-semibold">Blue ring</span> = NZTA required for this manoeuvre.
+          </p>
+
+          <!-- Cockpit Spatial Layout -->
+          <div class="bg-slate-100 dark:bg-slate-950/70 p-3 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+            <!-- Forward Scan -->
+            <div class="flex justify-center">
+              <button type="button" data-check="scan_ahead" onclick="toggleCheckBtn(this)" class="check-pad-btn touch-btn w-3/4 rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs font-bold flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-binoculars"></i>
+                <span>Scan Ahead / Intersection</span>
+                <span class="req-dot hidden w-2 h-2 rounded-full bg-sky-500"></span>
+              </button>
+            </div>
+
+            <!-- Mirrors Row (Left Mirror, Rearview Mirror, Right Mirror) -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-check="left_mirror" onclick="toggleCheckBtn(this)" class="check-pad-btn touch-btn rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-xs font-bold flex flex-col items-center justify-center gap-1 transition">
+                <i class="fa-solid fa-arrow-left text-slate-400"></i>
+                <span>Left Mirror</span>
+                <span class="req-label hidden text-[9px] uppercase font-extrabold text-sky-500">Required</span>
+              </button>
+
+              <button type="button" data-check="rearview_mirror" onclick="toggleCheckBtn(this)" class="check-pad-btn touch-btn rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-xs font-bold flex flex-col items-center justify-center gap-1 transition">
+                <i class="fa-solid fa-car-rear text-slate-400"></i>
+                <span>Rearview</span>
+                <span class="req-label hidden text-[9px] uppercase font-extrabold text-sky-500">Required</span>
+              </button>
+
+              <button type="button" data-check="right_mirror" onclick="toggleCheckBtn(this)" class="check-pad-btn touch-btn rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-xs font-bold flex flex-col items-center justify-center gap-1 transition">
+                <i class="fa-solid fa-arrow-right text-slate-400"></i>
+                <span>Right Mirror</span>
+                <span class="req-label hidden text-[9px] uppercase font-extrabold text-sky-500">Required</span>
+              </button>
+            </div>
+
+            <!-- Blind Spots Row (Left Blind Spot, Rear Window, Right Blind Spot) -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" data-check="left_blindspot" onclick="toggleCheckBtn(this)" class="check-pad-btn touch-btn rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-xs font-bold flex flex-col items-center justify-center gap-1 transition">
+                <i class="fa-solid fa-user-check text-slate-400"></i>
+                <span>L Blind Spot</span>
+                <span class="req-label hidden text-[9px] uppercase font-extrabold text-sky-500">Required</span>
+              </button>
+
+              <button type="button" data-check="rear_check" onclick="toggleCheckBtn(this)" class="check-pad-btn touch-btn rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-xs font-bold flex flex-col items-center justify-center gap-1 transition">
+                <i class="fa-solid fa-arrows-down-to-line text-slate-400"></i>
+                <span>Rear Window</span>
+                <span class="req-label hidden text-[9px] uppercase font-extrabold text-sky-500">Required</span>
+              </button>
+
+              <button type="button" data-check="right_blindspot" onclick="toggleCheckBtn(this)" class="check-pad-btn touch-btn rounded-xl border-2 border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 p-2 text-xs font-bold flex flex-col items-center justify-center gap-1 transition">
+                <i class="fa-solid fa-user-check text-slate-400"></i>
+                <span>R Blind Spot</span>
+                <span class="req-label hidden text-[9px] uppercase font-extrabold text-sky-500">Required</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION B: NZTA TASK ASSESSMENT CRITERIA -->
+        <div class="space-y-2">
+          <label class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            NZTA Assessment Items (Tap to toggle Pass / Fault)
+          </label>
+          <div id="modalCriteriaList" class="grid grid-cols-1 gap-2">
+            <!-- Populated dynamically per task -->
+          </div>
+        </div>
+
+        <!-- SECTION C: QUICK FAULT CHIPS & NOTES -->
+        <div class="space-y-2">
+          <label class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            Notes & Quick Tags
+          </label>
+          <div class="flex flex-wrap gap-1.5" id="quickNoteChips">
+            <button type="button" onclick="appendNoteChip('Late indicator (<3s)')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700">+ Late indicator</button>
+            <button type="button" onclick="appendNoteChip('Missed blind spot check')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700">+ Missed blind spot</button>
+            <button type="button" onclick="appendNoteChip('Turned too wide')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700">+ Wide turn</button>
+            <button type="button" onclick="appendNoteChip('Cut corner')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700">+ Cut corner</button>
+            <button type="button" onclick="appendNoteChip('Hesitated too long')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700">+ Hesitated</button>
+            <button type="button" onclick="appendNoteChip('Rolling stop')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700">+ Rolling stop</button>
+            <button type="button" onclick="appendNoteChip('Smooth & confident')" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">+ Smooth & confident</button>
+          </div>
+          <textarea id="modalTaskNotes" rows="2" placeholder="Optional notes for this turn/task..." class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 bg-slate-50 dark:bg-slate-800/90 border-t border-slate-200 dark:border-slate-800 flex gap-2">
+        <button type="button" onclick="saveTaskAssessment()" class="touch-btn flex-1 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-base py-3.5 shadow-lg shadow-sky-600/20 flex items-center justify-center gap-2">
+          <i class="fa-solid fa-check"></i> Save Task Result
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: CRITICAL ERROR / IMMEDIATE FAIL SELECTOR                     -->
+  <!-- ===================================================================== -->
+  <div id="errorRecordModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div id="errorModalHeader" class="px-4 py-3.5 bg-amber-500 text-slate-950 flex items-center justify-between">
+        <div>
+          <h3 id="errorModalTitle" class="text-lg font-extrabold">Record Critical Error</h3>
+          <p id="errorModalSubtitle" class="text-xs font-semibold opacity-90">Select official NZTA error reason</p>
+        </div>
+        <button onclick="closeErrorModal()" class="w-10 h-10 rounded-xl bg-black/15 flex items-center justify-center">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-3 flex-1">
+        <div id="errorReasonButtons" class="grid grid-cols-1 gap-2">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Context / Street Note (Optional)</label>
+          <input type="text" id="errorNoteInput" placeholder="e.g., 57 in 50 zone or missed left blind spot on lane change" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm" />
+        </div>
+      </div>
+
+      <div class="p-4 bg-slate-50 dark:bg-slate-800/90 border-t border-slate-200 dark:border-slate-800">
+        <button id="confirmErrorBtn" onclick="confirmRecordError()" class="touch-btn w-full rounded-xl bg-amber-500 text-slate-950 font-extrabold text-base py-3.5 shadow-md">
+          Log Error
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: STAGE 1 GATEKEEPER CHECKPOINT                                -->
+  <!-- ===================================================================== -->
+  <div id="stage1CheckpointModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4">
+      <div class="text-center space-y-1">
+        <span class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-500/15 text-indigo-500">Stage 1 Review</span>
+        <h3 class="text-xl font-extrabold pt-1">Stage 1 Complete</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">NZTA rules require ≤1 Critical Error and 0 Immediate Fails to advance.</p>
+      </div>
+
+      <div id="stage1ReviewSummary" class="p-4 rounded-2xl bg-slate-100 dark:bg-slate-800/90 space-y-2 text-sm">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="space-y-2">
+        <button onclick="advanceToStage2()" class="touch-btn w-full rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm py-3.5">
+          Continue to Stage 2 (50–100 km/h)
+        </button>
+        <button onclick="finishLiveTestFromGatekeeper()" class="touch-btn w-full rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-sm py-3">
+          End Test & View Scorecard Now
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 4: END TEST CONFIRMATION                                        -->
+  <!-- ===================================================================== -->
+  <div id="finishConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4">
+      <h3 class="text-lg font-extrabold">Finish Mock Test?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300">
+        This will calculate the official NZTA Pass/Fail result and save this session to your Test Library.
+      </p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="closeFinishConfirmModal()" class="touch-btn rounded-xl bg-slate-200 dark:bg-slate-800 font-bold text-sm py-3">
+          Keep Driving
+        </button>
+        <button onclick="completeLiveTest()" class="touch-btn rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm py-3">
+          Finish & Grade
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. NZTA DOMAIN DEFINITIONS & CONSTANTS (PRE-2027 RESTRICTED RULES)
+    // =========================================================================
+
+    const PRE_DRIVE_ITEMS = [
+      { id: 'wof_rego', label: 'Current WoF, Rego & RUC (if diesel) displayed' },
+      { id: 'l_plates', label: 'L-Plates clearly visible front & rear' },
+      { id: 'lights', label: 'Indicators, brake lights & headlights working' },
+      { id: 'tyres', label: 'Tyres legal tread depth (≥1.5mm) & inflated' },
+      { id: 'windscreen', label: 'Clean windscreen, wipers & mirrors adjusted' },
+      { id: 'cabin', label: 'Passenger seat clear & seatbelt working' }
+    ];
+
+    // Defines required mirrors/blind spots & assessment criteria per NZTA task type
+    const TASK_CONFIGS = {
+      'Left Turn': {
+        requiredChecks: ['rearview_mirror', 'left_mirror', 'left_blindspot', 'scan_ahead'],
+        criteria: ['Signalling (≥3 sec)', 'Gap Selection', 'Speed Choice', 'Lateral Position', 'Following Distance']
+      },
+      'Right Turn': {
+        requiredChecks: ['rearview_mirror', 'right_mirror', 'right_blindspot', 'scan_ahead'],
+        criteria: ['Signalling (≥3 sec)', 'Gap Selection', 'Speed Choice', 'Lateral Position', 'Following Distance']
+      },
+      'Roundabout': {
+        requiredChecks: ['rearview_mirror', 'left_mirror', 'right_mirror', 'scan_ahead'],
+        criteria: ['Signalling (Entry & Exit)', 'Gap Selection (Give Way Right)', 'Speed Choice', 'Lateral Position']
+      },
+      'Lane Change Left': {
+        requiredChecks: ['rearview_mirror', 'left_mirror', 'left_blindspot'],
+        criteria: ['Signalling (≥3 sec)', 'Gap Selection', 'Speed Choice', 'Lateral Position', 'Following Distance']
+      },
+      'Lane Change Right': {
+        requiredChecks: ['rearview_mirror', 'right_mirror', 'right_blindspot'],
+        criteria: ['Signalling (≥3 sec)', 'Gap Selection', 'Speed Choice', 'Lateral Position', 'Following Distance']
+      },
+      'Reverse Parallel Park': {
+        requiredChecks: ['rearview_mirror', 'left_mirror', 'left_blindspot', 'right_blindspot', 'rear_check'],
+        criteria: ['Signalling (≥3 sec)', 'Observation All Round', 'Speed Control', 'Parking Movement (≤4 moves, ≤30cm kerb)']
+      },
+      'Three-Point Turn': {
+        requiredChecks: ['rearview_mirror', 'left_mirror', 'right_mirror', 'left_blindspot', 'right_blindspot', 'rear_check'],
+        criteria: ['Signalling (≥3 sec)', 'Observation All Round', 'Speed Control', 'Turning Movement (No kerb strike)']
+      },
+      'Merging Lanes': {
+        requiredChecks: ['rearview_mirror', 'left_mirror', 'right_mirror', 'left_blindspot', 'right_blindspot', 'scan_ahead'],
+        criteria: ['Signalling (≥3 sec)', 'Gap Selection (Zip / Give Way)', 'Speed Matching', 'Following Distance']
+      },
+      'Straight Drive': {
+        requiredChecks: ['rearview_mirror', 'scan_ahead'],
+        criteria: ['Speed Choice (Zone Appropriate)', 'Lateral Position', 'Following Distance (2s/4s)', 'Hazard Scanning']
+      }
+    };
+
+    const CHECK_LABELS = {
+      scan_ahead: 'Scan Ahead',
+      left_mirror: 'Left Mirror',
+      rearview_mirror: 'Rearview Mirror',
+      right_mirror: 'Right Mirror',
+      left_blindspot: 'Left Blind Spot',
+      rear_check: 'Rear Window',
+      right_blindspot: 'Right Blind Spot'
+    };
+
+    const CRITICAL_ERROR_REASONS = [
+      'Too fast (5–9 km/h over limit for <5s)',
+      'Too slow (>10 km/h under / >5s hesitation)',
+      'Not looking (missed mirror / blind spot)',
+      'Not signalling (or <3s before manoeuvre)',
+      'Blocking pedestrian crossing / cycle lane',
+      'Mounting kerb (1 wheel)',
+      'Stalling vehicle',
+      'Incomplete stop at Stop sign',
+      'Other illegal action (1–2s following / wrong lane)'
+    ];
+
+    const IMMEDIATE_FAIL_REASONS = [
+      'Supervisor intervention (verbal or physical)',
+      'Speeding (≥10 km/h over or ≥5 km/h for ≥5s)',
+      'Failing to give way (caused vehicle/pedestrian to brake)',
+      'Failing to comply with red light or Stop sign',
+      'Stopping in dangerous position',
+      'Collision or mounting kerb with 2+ wheels',
+      'Inability to follow instructions / Other dangerous action'
+    ];
+
+    // =========================================================================
+    // 2. STATE & LOCALSTORAGE MANAGEMENT
+    // =========================================================================
+
+    const STORAGE_KEYS = {
+      ROUTES: 'nzta_rlt_routes_v2',
+      TESTS: 'nzta_rlt_tests_v1',
+      ACTIVE_SESSION: 'nzta_rlt_active_v1',
+      THEME: 'nzta_rlt_theme_v1'
+    };
+
+    const DEFAULT_ROUTES = [
+      {
+        id: 'route_miramar_s1',
+        name: 'Miramar Peninsula — Stage 1 Loop',
+        area: 'Miramar Peninsula, Wellington',
+        summary: 'Miramar / Strathmore Park / Broadway / Park Rd / Calabar Rd / Seatoun approach • ≤60 km/h • ~10 mins',
+        isSystem: false,
+        stage1: [
+          { id: 'mir_s1_1', taskType: 'Left Turn', label: 'Broadway into Miramar residential side street', speed: '50 km/h' },
+          { id: 'mir_s1_2', taskType: 'Straight Drive', label: 'Miramar residential street (speed & parked cars)', speed: '50 km/h' },
+          { id: 'mir_s1_3', taskType: 'Reverse Parallel Park', label: 'Strathmore Park quiet street (max 4 moves)', speed: '50 km/h' },
+          { id: 'mir_s1_4', taskType: 'Right Turn', label: 'Side street onto Park Rd / Calabar Rd', speed: '50 km/h' },
+          { id: 'mir_s1_5', taskType: 'Left Turn', label: 'Return loop toward Broadway / Seatoun approach', speed: '50 km/h' }
+        ],
+        stage2: []
+      },
+      {
+        id: 'route_porirua_full',
+        name: 'Porirua & Elsdon — Full Mock (Stages 1 & 2)',
+        area: 'Porirua / Elsdon / Titahi Bay Rd',
+        summary: 'S1: VTNZ Porirua, Titahi Bay Rd & Elsdon quiet streets (≤60 km/h) • S2: Multi-lane, roundabouts & higher-speed flow (50–100 km/h)',
+        isSystem: false,
+        stage1: [
+          { id: 'por_s1_1', taskType: 'Left Turn', label: 'Depart VTNZ Porirua toward Titahi Bay Rd', speed: '50 km/h' },
+          { id: 'por_s1_2', taskType: 'Reverse Parallel Park', label: 'Elsdon quiet residential street (max 4 moves)', speed: '50 km/h' },
+          { id: 'por_s1_3', taskType: 'Right Turn', label: 'Elsdon suburban intersection onto local road', speed: '50 km/h' },
+          { id: 'por_s1_4', taskType: 'Straight Drive', label: 'Titahi Bay Rd steady speed & following distance', speed: '50 km/h' }
+        ],
+        stage2: [
+          { id: 'por_s2_1', taskType: 'Lane Change Right', label: 'Arterial approach positioning', speed: '60 km/h' },
+          { id: 'por_s2_2', taskType: 'Roundabout', label: 'Multi-exit roundabout navigation', speed: '60 km/h' },
+          { id: 'por_s2_3', taskType: 'Merging Lanes', label: 'Higher-speed corridor / ramp merge', speed: '80 km/h' },
+          { id: 'por_s2_4', taskType: 'Straight Drive', label: 'Open / higher-speed corridor flow', speed: '100 km/h' },
+          { id: 'por_s2_5', taskType: 'Lane Change Left', label: 'Positioning for exit & return leg', speed: '60 km/h' },
+          { id: 'por_s2_6', taskType: 'Right Turn', label: 'Return corridor turn', speed: '50 km/h' }
+        ]
+      },
+      {
+        id: 'route_lower_hutt_full',
+        name: 'Lower Hutt — Full Mock (Stages 1 & 2)',
+        area: 'Lower Hutt / Brunswick St / High St / SH2',
+        summary: 'S1: Brunswick St, High St & suburban streets (≤60 km/h) • S2: Multi-lane & SH2/arterial corridors (50–100 km/h)',
+        isSystem: false,
+        stage1: [
+          { id: 'lh_s1_1', taskType: 'Left Turn', label: 'Brunswick St / local street exit', speed: '50 km/h' },
+          { id: 'lh_s1_2', taskType: 'Straight Drive', label: 'High St / suburban speed & lane discipline', speed: '50 km/h' },
+          { id: 'lh_s1_3', taskType: 'Reverse Parallel Park', label: 'Quiet side street parallel park (max 4 moves)', speed: '50 km/h' },
+          { id: 'lh_s1_4', taskType: 'Right Turn', label: 'Suburban give-way / signal turn', speed: '50 km/h' }
+        ],
+        stage2: [
+          { id: 'lh_s2_1', taskType: 'Lane Change Right', label: 'Multi-lane corridor lane selection', speed: '60 km/h' },
+          { id: 'lh_s2_2', taskType: 'Merging Lanes', label: 'SH2 / arterial merge entry', speed: '80 km/h' },
+          { id: 'lh_s2_3', taskType: 'Straight Drive', label: 'SH2 / higher-speed corridor following & speed', speed: '100 km/h' },
+          { id: 'lh_s2_4', taskType: 'Lane Change Left', label: 'Exit lane preparation', speed: '80 km/h' },
+          { id: 'lh_s2_5', taskType: 'Roundabout', label: 'Roundabout signal & gap selection', speed: '50 km/h' }
+        ]
+      },
+      {
+        id: 'route_wgtn_central_full',
+        name: 'Wellington Central & Adelaide Rd — Full Mock (Stages 1 & 2)',
+        area: 'Wellington Central / Adelaide Rd / Thorndon Quay',
+        summary: 'S1: Suburban/city streets (≤60 km/h) • S2: Adelaide Rd, Thorndon Quay & multi-lane arterials (50–100 km/h)',
+        isSystem: false,
+        stage1: [
+          { id: 'wc_s1_1', taskType: 'Left Turn', label: 'Suburban/city street left turn', speed: '50 km/h' },
+          { id: 'wc_s1_2', taskType: 'Straight Drive', label: 'City/suburban street speed & hazard scanning', speed: '50 km/h' },
+          { id: 'wc_s1_3', taskType: 'Reverse Parallel Park', label: 'Low-traffic kerbside park (max 4 moves)', speed: '50 km/h' },
+          { id: 'wc_s1_4', taskType: 'Right Turn', label: 'City/suburban intersection right turn', speed: '50 km/h' }
+        ],
+        stage2: [
+          { id: 'wc_s2_1', taskType: 'Lane Change Right', label: 'Adelaide Rd multi-lane positioning', speed: '50 km/h' },
+          { id: 'wc_s2_2', taskType: 'Straight Drive', label: 'Adelaide Rd / Thorndon Quay corridor flow', speed: '50 km/h' },
+          { id: 'wc_s2_3', taskType: 'Lane Change Left', label: 'Thorndon Quay / arterial lane change', speed: '60 km/h' },
+          { id: 'wc_s2_4', taskType: 'Merging Lanes', label: 'Arterial / motorway link merge', speed: '80 km/h' },
+          { id: 'wc_s2_5', taskType: 'Roundabout', label: 'Multi-lane roundabout exit', speed: '50 km/h' }
+        ]
+      },
+      {
+        id: 'route_freeform',
+        name: 'Freeform / Ad-Hoc Drive (No Fixed Route)',
+        area: 'Custom / On-the-fly',
+        summary: 'Make it up as you go — log any turn, lane change, park, or error anytime',
+        isSystem: true,
+        stage1: [],
+        stage2: []
+      }
+    ];
+
+    let appState = {
+      routes: [],
+      completedTests: [],
+      activeSession: null,
+      timerInterval: null,
+      // Editor temp state
+      editorRoute: null,
+      editorStage: 1,
+      // Active Task Modal temp state
+      currentTaskContext: null,
+      selectedChecks: new Set(),
+      criteriaStates: {},
+      // Active Error Modal temp state
+      currentErrorType: 'critical',
+      selectedErrorReason: ''
+    };
+
+    function loadState() {
+      try {
+        const savedRoutes = JSON.parse(localStorage.getItem(STORAGE_KEYS.ROUTES));
+        appState.routes = (savedRoutes && savedRoutes.length) ? savedRoutes : JSON.parse(JSON.stringify(DEFAULT_ROUTES));
+
+        const savedTests = JSON.parse(localStorage.getItem(STORAGE_KEYS.TESTS));
+        appState.completedTests = Array.isArray(savedTests) ? savedTests : [];
+
+        const savedSession = JSON.parse(localStorage.getItem(STORAGE_KEYS.ACTIVE_SESSION));
+        if (savedSession && savedSession.status === 'active') {
+          appState.activeSession = savedSession;
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+        appState.routes = JSON.parse(JSON.stringify(DEFAULT_ROUTES));
+        appState.completedTests = [];
+      }
+    }
+
+    function saveRoutes() {
+      localStorage.setItem(STORAGE_KEYS.ROUTES, JSON.stringify(appState.routes));
+    }
+
+    function saveCompletedTests() {
+      localStorage.setItem(STORAGE_KEYS.TESTS, JSON.stringify(appState.completedTests));
+    }
+
+    function saveActiveSession() {
+      if (appState.activeSession) {
+        localStorage.setItem(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify(appState.activeSession));
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.ACTIVE_SESSION);
+      }
+    }
+
+    // =========================================================================
+    // 3. UI HELPERS, THEME & NAVIGATION
+    // =========================================================================
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-800 text-white border-slate-700',
+        success: 'bg-emerald-600 text-white border-emerald-500',
+        warning: 'bg-amber-500 text-slate-950 border-amber-400',
+        danger: 'bg-rose-600 text-white border-rose-500'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-bold flex items-center justify-between gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'dark';
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+        document.getElementById('themeIcon').className = 'fa-solid fa-sun';
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('themeIcon').className = 'fa-solid fa-moon';
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(STORAGE_KEYS.THEME, isDark ? 'dark' : 'light');
+      document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-sky-600', 'dark:text-sky-400', 'font-bold');
+        btn.classList.add('text-slate-500', 'dark:text-slate-400', 'font-medium');
+      });
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      activeNav.classList.remove('text-slate-500', 'dark:text-slate-400', 'font-medium');
+      activeNav.classList.add('text-sky-600', 'dark:text-sky-400', 'font-bold');
+
+      if (tabName === 'routes') renderRoutesList();
+      if (tabName === 'library') renderLibraryTab();
+      if (tabName === 'live') renderHomeRouteCards();
+    }
+
+    function toggleRulesReference() {
+      document.getElementById('rulesReferenceBody').classList.toggle('hidden');
+    }
+
+    function formatSeconds(totalSec) {
+      const mins = Math.floor(totalSec / 60);
+      const secs = totalSec % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // 4. PRE-DRIVE CHECKLIST & LIVE TEST RUNNER
+    // =========================================================================
+
+    let preDriveCheckedSet = new Set();
+
+    function togglePreDrive() {
+      const list = document.getElementById('preDriveChecklist');
+      list.classList.toggle('hidden');
+    }
+
+    function togglePreDriveItem(id) {
+      if (preDriveCheckedSet.has(id)) {
+        preDriveCheckedSet.delete(id);
+      } else {
+        preDriveCheckedSet.add(id);
+      }
+      renderPreDriveChecklist();
+    }
+
+    function renderPreDriveChecklist() {
+      const container = document.getElementById('preDriveChecklist');
+      const badge = document.getElementById('preDriveBadge');
+      if (!container || !badge) return;
+
+      badge.textContent = `${preDriveCheckedSet.size}/${PRE_DRIVE_ITEMS.length} Checked`;
+      badge.className = preDriveCheckedSet.size === PRE_DRIVE_ITEMS.length
+        ? 'text-xs font-semibold px-2 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-500'
+        : 'text-xs font-semibold px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300';
+
+      container.innerHTML = PRE_DRIVE_ITEMS.map(item => {
+        const checked = preDriveCheckedSet.has(item.id);
+        return `
+          <button type="button" onclick="togglePreDriveItem('${item.id}')"
+            class="touch-btn w-full text-left p-2.5 rounded-xl border text-xs font-medium flex items-center gap-2.5 transition ${
+              checked
+                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300'
+                : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+            }">
+            <i class="fa-solid ${checked ? 'fa-square-check text-emerald-500' : 'fa-square text-slate-400'} text-base"></i>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderHomeRouteCards() {
+      const container = document.getElementById('homeRouteCardsContainer');
+      const selectableRoutes = appState.routes.filter(r => !r.isSystem);
+
+      container.innerHTML = selectableRoutes.map(r => {
+        const s1Count = r.stage1.length;
+        const s2Count = r.stage2.length;
+        const stagePill = s2Count > 0 ? 'Stages 1 & 2' : 'Stage 1 Loop';
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <h3 class="font-bold text-base leading-snug">${r.name}</h3>
+                  <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-400">${stagePill}</span>
+                </div>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${r.summary || `${s1Count} Stage 1 • ${s2Count} Stage 2 checkpoints`}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 pt-0.5">
+              <button onclick="startLiveTestWithRoute('${r.id}')" class="touch-btn flex-1 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white font-bold text-xs py-2.5 px-3 flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-play"></i> Start Route (${s1Count + s2Count} tasks)
+              </button>
+              <button onclick="inspectRouteFromHome('${r.id}')" class="touch-btn rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs py-2.5 px-3 flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-sliders"></i> Edit
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function inspectRouteFromHome(routeId) {
+      switchTab('routes');
+      openRouteEditor(routeId);
+    }
+
+    function startAdHocLiveTest() {
+      const freeform = appState.routes.find(r => r.isSystem) || { id: 'route_freeform', name: 'Freeform / Ad-Hoc Drive (No Fixed Route)' };
+      startLiveTestWithRoute(freeform.id);
+    }
+
+    function startLiveTestWithRoute(routeId) {
+      const candidateName = document.getElementById('candidateNameInput').value.trim() || 'Candidate';
+      const route = appState.routes.find(r => r.id === routeId) || appState.routes[0];
+
+      appState.activeSession = {
+        id: 'test_' + Date.now(),
+        candidateName,
+        routeId: route.id,
+        routeName: route.name,
+        startedAt: new Date().toISOString(),
+        elapsedSeconds: 0,
+        isPaused: false,
+        currentStage: 1,
+        stage1PassedGate: null,
+        completedCheckpointIds: [],
+        taskLogs: [], // Array of completed task assessments
+        errors: [],   // Array of { id, type: 'critical'|'immediate', stage, timestampSec, reason, note }
+        status: 'active'
+      };
+
+      saveActiveSession();
+      enterActiveTestUI();
+      showToast(route.isSystem ? 'Ad-hoc test started! Use the Quick Task bar anytime.' : `Started "${route.name}"!`, 'success');
+    }
+
+    function startLiveTest() {
+      const select = document.getElementById('liveRouteSelect');
+      const routeId = select ? select.value : 'route_freeform';
+      startLiveTestWithRoute(routeId);
+    }
+
+    function enterActiveTestUI() {
+      document.getElementById('liveSetupView').classList.add('hidden');
+      document.getElementById('liveScorecardView').classList.add('hidden');
+      document.getElementById('liveActiveView').classList.remove('hidden');
+
+      startTimerLoop();
+      renderActiveTestState();
+    }
+
+    function startTimerLoop() {
+      if (appState.timerInterval) clearInterval(appState.timerInterval);
+      appState.timerInterval = setInterval(() => {
+        if (appState.activeSession && !appState.activeSession.isPaused) {
+          appState.activeSession.elapsedSeconds += 1;
+          document.getElementById('liveTimerDisplay').textContent = formatSeconds(appState.activeSession.elapsedSeconds);
+          if (appState.activeSession.elapsedSeconds % 5 === 0) {
+            saveActiveSession();
+          }
+        }
+      }, 1000);
+    }
+
+    function toggleTimerPause() {
+      if (!appState.activeSession) return;
+      appState.activeSession.isPaused = !appState.activeSession.isPaused;
+      const btn = document.getElementById('timerPauseBtn');
+      btn.innerHTML = appState.activeSession.isPaused
+        ? '<i class="fa-solid fa-play text-emerald-500"></i>'
+        : '<i class="fa-solid fa-pause"></i>';
+      saveActiveSession();
+      showToast(appState.activeSession.isPaused ? 'Timer paused' : 'Timer resumed', 'info');
+    }
+
+    function renderActiveTestState() {
+      const s = appState.activeSession;
+      if (!s) return;
+
+      document.getElementById('liveTimerDisplay').textContent = formatSeconds(s.elapsedSeconds);
+
+      // Stage Badges & Transition Button
+      const stageBadge = document.getElementById('liveStageBadge');
+      const speedHint = document.getElementById('liveStageSpeedHint');
+      const transBtn = document.getElementById('stageTransitionBtn');
+
+      if (s.currentStage === 1) {
+        stageBadge.textContent = 'Stage 1';
+        stageBadge.className = 'px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-sky-600 text-white';
+        speedHint.textContent = '≤60 km/h • ~10m';
+        transBtn.classList.remove('hidden');
+      } else {
+        stageBadge.textContent = 'Stage 2';
+        stageBadge.className = 'px-3 py-1 rounded-xl text-xs font-extrabold uppercase tracking-wider bg-indigo-600 text-white';
+        speedHint.textContent = '50–100 km/h • ~35m';
+        transBtn.classList.add('hidden');
+      }
+
+      // Error Counters
+      const s1Crit = s.errors.filter(e => e.type === 'critical' && e.stage === 1).length;
+      const totalCrit = s.errors.filter(e => e.type === 'critical').length;
+      const immFails = s.errors.filter(e => e.type === 'immediate').length;
+
+      document.getElementById('s1CritCount').textContent = `${s1Crit} / 1`;
+      document.getElementById('totalCritCount').textContent = `${totalCrit} / 2`;
+      document.getElementById('immFailCount').textContent = `${immFails} / 1`;
+
+      // Highlight boxes if over threshold
+      document.getElementById('s1CritBox').className = s1Crit > 1
+        ? 'rounded-xl p-2 bg-rose-500/20 border border-rose-500 text-rose-500'
+        : 'rounded-xl p-2 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700';
+
+      document.getElementById('totalCritBox').className = totalCrit > 2
+        ? 'rounded-xl p-2 bg-rose-500/20 border border-rose-500 text-rose-500'
+        : 'rounded-xl p-2 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700';
+
+      document.getElementById('immFailBox').className = immFails > 0
+        ? 'rounded-xl p-2 bg-rose-500/20 border border-rose-500 text-rose-500'
+        : 'rounded-xl p-2 bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700';
+
+      // Planned Route Checkpoints
+      const route = appState.routes.find(r => r.id === s.routeId);
+      const cpWrapper = document.getElementById('plannedCheckpointsWrapper');
+      const checkpoints = route ? (s.currentStage === 1 ? route.stage1 : route.stage2) : [];
+
+      if (!checkpoints || checkpoints.length === 0) {
+        cpWrapper.classList.add('hidden');
+      } else {
+        cpWrapper.classList.remove('hidden');
+        document.getElementById('plannedStageTitle').textContent = `Stage ${s.currentStage} Route Checkpoints`;
+        const doneCount = checkpoints.filter(cp => s.completedCheckpointIds.includes(cp.id)).length;
+        document.getElementById('plannedProgressText').textContent = `${doneCount} / ${checkpoints.length} Done`;
+
+        document.getElementById('liveCheckpointList').innerHTML = checkpoints.map((cp, idx) => {
+          const isDone = s.completedCheckpointIds.includes(cp.id);
+          return `
+            <button onclick='openTaskModal(${JSON.stringify({ checkpointId: cp.id, taskType: cp.taskType, label: cp.label, speed: cp.speed, isAdHoc: false }).replace(/'/g, "&#39;")})'
+              class="touch-btn w-full text-left p-3 rounded-xl border transition flex items-center justify-between gap-3 ${
+                isDone
+                  ? 'bg-emerald-500/10 border-emerald-500/30 opacity-75'
+                  : 'bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 hover:border-sky-500'
+              }">
+              <div class="flex items-center gap-3">
+                <div class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-extrabold ${
+                  isDone ? 'bg-emerald-600 text-white' : 'bg-sky-600/20 text-sky-500'
+                }">
+                  ${isDone ? '<i class="fa-solid fa-check"></i>' : (idx + 1)}
+                </div>
+                <div>
+                  <div class="font-bold text-sm">${cp.taskType} <span class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 ml-1">${cp.speed}</span></div>
+                  ${cp.label ? `<div class="text-xs text-slate-500 dark:text-slate-400">${cp.label}</div>` : ''}
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-right text-slate-400 text-xs"></i>
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Live Session Log Feed (Newest first)
+      const combinedFeed = [
+        ...s.taskLogs.map(t => ({ kind: 'task', time: t.timestampSec, data: t })),
+        ...s.errors.map(e => ({ kind: 'error', time: e.timestampSec, data: e }))
+      ].sort((a, b) => b.time - a.time);
+
+      document.getElementById('liveLogCount').textContent = `${combinedFeed.length} entries`;
+      const logList = document.getElementById('liveSessionLogList');
+
+      if (combinedFeed.length === 0) {
+        logList.innerHTML = `<p class="text-xs text-slate-400 italic py-3 text-center">Tap a checkpoint above or use the Quick Task bar below to log a manoeuvre.</p>`;
+      } else {
+        logList.innerHTML = combinedFeed.map(item => {
+          if (item.kind === 'error') {
+            const err = item.data;
+            const isImm = err.type === 'immediate';
+            return `
+              <div class="p-2.5 rounded-xl border ${isImm ? 'bg-rose-500/15 border-rose-500/40' : 'bg-amber-500/15 border-amber-500/40'} flex items-start justify-between gap-2 text-xs">
+                <div>
+                  <span class="font-extrabold uppercase ${isImm ? 'text-rose-500' : 'text-amber-500'}">
+                    ${isImm ? 'Immediate Fail' : 'Critical Error'} (S${err.stage})
+                  </span>
+                  <div class="font-semibold mt-0.5">${err.reason}</div>
+                  ${err.note ? `<div class="text-slate-500 dark:text-slate-400 italic mt-0.5">"${err.note}"</div>` : ''}
+                </div>
+                <span class="font-mono text-[11px] text-slate-400 shrink-0">${formatSeconds(err.timestampSec)}</span>
+              </div>
+            `;
+          } else {
+            const t = item.data;
+            const missedCount = t.missedChecks.length;
+            const faultCount = t.faultCriteria.length;
+            const clean = missedCount === 0 && faultCount === 0;
+            return `
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 flex items-start justify-between gap-2 text-xs">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-bold">${t.taskType}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${clean ? 'bg-emerald-500/20 text-emerald-500' : 'bg-amber-500/20 text-amber-500'}">
+                      ${clean ? 'Clean' : `${missedCount + faultCount} Issue(s)`}
+                    </span>
+                  </div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    Checks: ${t.checkedItems.length}/${t.requiredChecks.length} req
+                    ${missedCount > 0 ? `• <span class="text-rose-400">Missed: ${t.missedChecks.map(c => CHECK_LABELS[c]).join(', ')}</span>` : ''}
+                  </div>
+                  ${t.notes ? `<div class="text-slate-500 dark:text-slate-300 italic mt-0.5">"${t.notes}"</div>` : ''}
+                </div>
+                <span class="font-mono text-[11px] text-slate-400 shrink-0">${formatSeconds(t.timestampSec)}</span>
+              </div>
+            `;
+          }
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // 5. INTERACTIVE TASK POP-UP MODAL (MIRRORS, BLIND SPOTS & CRITERIA)
+    // =========================================================================
+
+    function openTaskModal(context) {
+      if (!appState.activeSession) return;
+      appState.currentTaskContext = context;
+      const config = TASK_CONFIGS[context.taskType] || TASK_CONFIGS['Straight Drive'];
+
+      // Header info
+      document.getElementById('modalTaskBadge').textContent = context.isAdHoc ? 'Ad-Hoc Task' : 'Route Checkpoint';
+      document.getElementById('modalTaskTime').textContent = formatSeconds(appState.activeSession.elapsedSeconds);
+      document.getElementById('modalTaskTitle').textContent = context.taskType;
+      document.getElementById('modalTaskSubtitle').textContent = context.label
+        ? `${context.label} (${context.speed || ''})`
+        : `Stage ${appState.activeSession.currentStage} Assessment`;
+
+      // Reset Mirror & Blind Spot Check Pad
+      appState.selectedChecks = new Set();
+      const reqSet = new Set(config.requiredChecks);
+
+      document.querySelectorAll('.check-pad-btn').forEach(btn => {
+        const key = btn.getAttribute('data-check');
+        const isReq = reqSet.has(key);
+        const reqLabel = btn.querySelector('.req-label');
+        const reqDot = btn.querySelector('.req-dot');
+
+        // Reset styling
+        btn.classList.remove(
+          'bg-emerald-600', 'border-emerald-500', 'text-white',
+          'border-sky-500', 'dark:border-sky-400', 'ring-2', 'ring-sky-500/30'
+        );
+        btn.classList.add('bg-white', 'dark:bg-slate-800', 'border-slate-300', 'dark:border-slate-700');
+
+        if (isReq) {
+          btn.classList.remove('border-slate-300', 'dark:border-slate-700');
+          btn.classList.add('border-sky-500', 'dark:border-sky-400', 'ring-2', 'ring-sky-500/20');
+          if (reqLabel) reqLabel.classList.remove('hidden');
+          if (reqDot) reqDot.classList.remove('hidden');
+        } else {
+          if (reqLabel) reqLabel.classList.add('hidden');
+          if (reqDot) reqDot.classList.add('hidden');
+        }
+      });
+
+      // Populate NZTA Assessment Criteria (Default = Pass, tap to toggle Fault)
+      appState.criteriaStates = {};
+      config.criteria.forEach(c => { appState.criteriaStates[c] = true; });
+      renderModalCriteria();
+
+      // Clear notes
+      document.getElementById('modalTaskNotes').value = '';
+
+      document.getElementById('taskAssessmentModal').classList.remove('hidden');
+    }
+
+    function closeTaskModal() {
+      document.getElementById('taskAssessmentModal').classList.add('hidden');
+    }
+
+    function toggleCheckBtn(btn) {
+      const key = btn.getAttribute('data-check');
+      const config = TASK_CONFIGS[appState.currentTaskContext.taskType] || TASK_CONFIGS['Straight Drive'];
+      const isReq = config.requiredChecks.includes(key);
+
+      if (appState.selectedChecks.has(key)) {
+        appState.selectedChecks.delete(key);
+        btn.classList.remove('bg-emerald-600', 'border-emerald-500', 'text-white');
+        btn.classList.add('bg-white', 'dark:bg-slate-800');
+        if (isReq) {
+          btn.classList.add('border-sky-500', 'dark:border-sky-400');
+        } else {
+          btn.classList.add('border-slate-300', 'dark:border-slate-700');
+        }
+      } else {
+        appState.selectedChecks.add(key);
+        btn.classList.remove('bg-white', 'dark:bg-slate-800', 'border-slate-300', 'dark:border-slate-700', 'border-sky-500', 'dark:border-sky-400');
+        btn.classList.add('bg-emerald-600', 'border-emerald-500', 'text-white');
+      }
+    }
+
+    function selectAllRequiredChecks() {
+      const config = TASK_CONFIGS[appState.currentTaskContext.taskType] || TASK_CONFIGS['Straight Drive'];
+      document.querySelectorAll('.check-pad-btn').forEach(btn => {
+        const key = btn.getAttribute('data-check');
+        if (config.requiredChecks.includes(key) && !appState.selectedChecks.has(key)) {
+          toggleCheckBtn(btn);
+        }
+      });
+    }
+
+    function renderModalCriteria() {
+      const container = document.getElementById('modalCriteriaList');
+      container.innerHTML = Object.entries(appState.criteriaStates).map(([label, isPass]) => `
+        <button type="button" onclick="toggleCriterion('${label.replace(/'/g, "\\'")}')"
+          class="touch-btn w-full px-3.5 py-2.5 rounded-xl border flex items-center justify-between text-left transition ${
+            isPass
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-slate-900 dark:text-slate-100'
+              : 'bg-rose-500/15 border-rose-500 text-rose-600 dark:text-rose-300'
+          }">
+          <span class="text-xs font-bold">${label}</span>
+          <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${
+            isPass ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
+          }">
+            ${isPass ? 'PASS' : 'FAULT'}
+          </span>
+        </button>
+      `).join('');
+    }
+
+    function toggleCriterion(label) {
+      appState.criteriaStates[label] = !appState.criteriaStates[label];
+      renderModalCriteria();
+    }
+
+    function appendNoteChip(text) {
+      const area = document.getElementById('modalTaskNotes');
+      area.value = area.value ? `${area.value}; ${text}` : text;
+    }
+
+    function saveTaskAssessment() {
+      const s = appState.activeSession;
+      const ctx = appState.currentTaskContext;
+      const config = TASK_CONFIGS[ctx.taskType] || TASK_CONFIGS['Straight Drive'];
+
+      const checkedItems = Array.from(appState.selectedChecks);
+      const missedChecks = config.requiredChecks.filter(req => !appState.selectedChecks.has(req));
+      const passedCriteria = Object.entries(appState.criteriaStates).filter(([, ok]) => ok).map(([k]) => k);
+      const faultCriteria = Object.entries(appState.criteriaStates).filter(([, ok]) => !ok).map(([k]) => k);
+      const notes = document.getElementById('modalTaskNotes').value.trim();
+
+      s.taskLogs.push({
+        id: 'tlog_' + Date.now(),
+        stage: s.currentStage,
+        timestampSec: s.elapsedSeconds,
+        taskType: ctx.taskType,
+        label: ctx.label || '',
+        speed: ctx.speed || '',
+        isAdHoc: !!ctx.isAdHoc,
+        requiredChecks: config.requiredChecks,
+        checkedItems,
+        missedChecks,
+        passedCriteria,
+        faultCriteria,
+        notes
+      });
+
+      if (ctx.checkpointId && !s.completedCheckpointIds.includes(ctx.checkpointId)) {
+        s.completedCheckpointIds.push(ctx.checkpointId);
+      }
+
+      saveActiveSession();
+      closeTaskModal();
+      renderActiveTestState();
+      showToast(`Saved ${ctx.taskType}`, 'success');
+    }
+
+    // =========================================================================
+    // 6. CRITICAL ERROR & IMMEDIATE FAILURE LOGGING
+    // =========================================================================
+
+    function openErrorModal(type) {
+      appState.currentErrorType = type;
+      const isImm = type === 'immediate';
+      const reasons = isImm ? IMMEDIATE_FAIL_REASONS : CRITICAL_ERROR_REASONS;
+      appState.selectedErrorReason = reasons[0];
+
+      const header = document.getElementById('errorModalHeader');
+      header.className = isImm
+        ? 'px-4 py-3.5 bg-rose-600 text-white flex items-center justify-between'
+        : 'px-4 py-3.5 bg-amber-500 text-slate-950 flex items-center justify-between';
+
+      document.getElementById('errorModalTitle').textContent = isImm ? 'Record Immediate Fail' : 'Record Critical Error';
+      document.getElementById('errorModalSubtitle').textContent = isImm
+        ? '0 allowed • Instant test failure under NZTA rules'
+        : `Stage ${appState.activeSession.currentStage} • Max 1 in Stage 1, Max 2 Total`;
+
+      const confirmBtn = document.getElementById('confirmErrorBtn');
+      confirmBtn.className = isImm
+        ? 'touch-btn w-full rounded-xl bg-rose-600 text-white font-extrabold text-base py-3.5 shadow-md'
+        : 'touch-btn w-full rounded-xl bg-amber-500 text-slate-950 font-extrabold text-base py-3.5 shadow-md';
+
+      document.getElementById('errorNoteInput').value = '';
+      renderErrorReasonButtons(reasons);
+      document.getElementById('errorRecordModal').classList.remove('hidden');
+    }
+
+    function renderErrorReasonButtons(reasons) {
+      const container = document.getElementById('errorReasonButtons');
+      container.innerHTML = reasons.map(r => {
+        const selected = appState.selectedErrorReason === r;
+        return `
+          <button type="button" onclick="selectErrorReason('${r.replace(/'/g, "\\'")}')"
+            class="touch-btn w-full text-left px-3.5 py-2.5 rounded-xl border text-xs font-bold transition flex items-center justify-between ${
+              selected
+                ? 'bg-sky-600/15 border-sky-500 text-sky-600 dark:text-sky-300'
+                : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+            }">
+            <span>${r}</span>
+            ${selected ? '<i class="fa-solid fa-circle-check text-sky-500"></i>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectErrorReason(reason) {
+      appState.selectedErrorReason = reason;
+      const reasons = appState.currentErrorType === 'immediate' ? IMMEDIATE_FAIL_REASONS : CRITICAL_ERROR_REASONS;
+      renderErrorReasonButtons(reasons);
+    }
+
+    function closeErrorModal() {
+      document.getElementById('errorRecordModal').classList.add('hidden');
+    }
+
+    function confirmRecordError() {
+      const s = appState.activeSession;
+      if (!s) return;
+
+      const note = document.getElementById('errorNoteInput').value.trim();
+      s.errors.push({
+        id: 'err_' + Date.now(),
+        type: appState.currentErrorType,
+        stage: s.currentStage,
+        timestampSec: s.elapsedSeconds,
+        reason: appState.selectedErrorReason,
+        note
+      });
+
+      saveActiveSession();
+      closeErrorModal();
+      renderActiveTestState();
+
+      if (appState.currentErrorType === 'immediate') {
+        showToast('Immediate Failure logged! You can end test or keep practising.', 'danger');
+      } else {
+        showToast('Critical Error logged', 'warning');
+      }
+    }
+
+    // =========================================================================
+    // 7. STAGE 1 GATEKEEPER & NZTA PASS/FAIL GRADING ENGINE
+    // =========================================================================
+
+    function triggerStage1Checkpoint() {
+      const s = appState.activeSession;
+      const s1Crit = s.errors.filter(e => e.type === 'critical' && e.stage === 1).length;
+      const s1Imm = s.errors.filter(e => e.type === 'immediate' && e.stage === 1).length;
+      const passedS1 = s1Crit <= 1 && s1Imm === 0;
+
+      const summary = document.getElementById('stage1ReviewSummary');
+      summary.innerHTML = `
+        <div class="flex items-center justify-between font-bold">
+          <span>Stage 1 Status:</span>
+          <span class="${passedS1 ? 'text-emerald-500' : 'text-rose-500'}">
+            ${passedS1 ? 'PASSED STAGE 1' : 'FAILED STAGE 1 THRESHOLD'}
+          </span>
+        </div>
+        <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400">
+          <span>Stage 1 Critical Errors:</span>
+          <span class="font-bold text-slate-900 dark:text-white">${s1Crit} (Max 1 allowed)</span>
+        </div>
+        <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400">
+          <span>Stage 1 Immediate Fails:</span>
+          <span class="font-bold text-slate-900 dark:text-white">${s1Imm} (0 allowed)</span>
+        </div>
+        ${!passedS1 ? `<p class="text-xs text-rose-400 pt-1">In an official test, the Testing Officer would terminate the test here. You can still continue to Stage 2 in Practice Mode!</p>` : ''}
+      `;
+
+      document.getElementById('stage1CheckpointModal').classList.remove('hidden');
+    }
+
+    function advanceToStage2() {
+      const s = appState.activeSession;
+      const s1Crit = s.errors.filter(e => e.type === 'critical' && e.stage === 1).length;
+      const s1Imm = s.errors.filter(e => e.type === 'immediate' && e.stage === 1).length;
+      s.stage1PassedGate = (s1Crit <= 1 && s1Imm === 0);
+      s.currentStage = 2;
+
+      saveActiveSession();
+      document.getElementById('stage1CheckpointModal').classList.add('hidden');
+      renderActiveTestState();
+      showToast('Now in Stage 2 (50–100 km/h)', 'info');
+    }
+
+    function finishLiveTestFromGatekeeper() {
+      document.getElementById('stage1CheckpointModal').classList.add('hidden');
+      completeLiveTest();
+    }
+
+    function openFinishConfirmModal() {
+      document.getElementById('finishConfirmModal').classList.remove('hidden');
+    }
+
+    function closeFinishConfirmModal() {
+      document.getElementById('finishConfirmModal').classList.add('hidden');
+    }
+
+    function evaluateTestResult(session) {
+      const s1Crit = session.errors.filter(e => e.type === 'critical' && e.stage === 1).length;
+      const totalCrit = session.errors.filter(e => e.type === 'critical').length;
+      const immFails = session.errors.filter(e => e.type === 'immediate').length;
+
+      // Calculate task item competency score (Observation checks + Criteria items)
+      let totalPoints = 0;
+      let earnedPoints = 0;
+
+      session.taskLogs.forEach(t => {
+        totalPoints += t.requiredChecks.length + (t.passedCriteria.length + t.faultCriteria.length);
+        earnedPoints += (t.requiredChecks.length - t.missedChecks.length) + t.passedCriteria.length;
+      });
+
+      const taskScorePct = totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 100) : 100;
+
+      const failReasons = [];
+      if (immFails > 0) failReasons.push(`${immFails} Immediate Failure error(s)`);
+      if (s1Crit > 1) failReasons.push(`${s1Crit} Critical Errors in Stage 1 (max 1 allowed)`);
+      if (totalCrit > 2) failReasons.push(`${totalCrit} Critical Errors total (max 2 allowed)`);
+      if (totalPoints > 0 && taskScorePct < 80) failReasons.push(`Task competency ${taskScorePct}% (80% minimum required)`);
+
+      const passed = failReasons.length === 0;
+
+      return {
+        passed,
+        failReasons,
+        s1Crit,
+        totalCrit,
+        immFails,
+        taskScorePct
+      };
+    }
+
+    function completeLiveTest() {
+      closeFinishConfirmModal();
+      if (appState.timerInterval) clearInterval(appState.timerInterval);
+
+      const s = appState.activeSession;
+      s.status = 'completed';
+      s.completedAt = new Date().toISOString();
+      s.evaluation = evaluateTestResult(s);
+
+      appState.completedTests.unshift(s);
+      saveCompletedTests();
+
+      appState.activeSession = null;
+      saveActiveSession();
+
+      document.getElementById('liveActiveView').classList.add('hidden');
+      const scorecardDiv = document.getElementById('liveScorecardView');
+      scorecardDiv.classList.remove('hidden');
+      scorecardDiv.innerHTML = buildScorecardHTML(s, true);
+    }
+
+    function resetLiveTabToSetup() {
+      document.getElementById('liveScorecardView').classList.add('hidden');
+      document.getElementById('liveActiveView').classList.add('hidden');
+      document.getElementById('liveSetupView').classList.remove('hidden');
+      renderHomeRouteCards();
+    }
+
+    function buildScorecardHTML(test, isJustFinished = false) {
+      const ev = test.evaluation;
+      const dateStr = new Date(test.completedAt || test.startedAt).toLocaleDateString('en-NZ', {
+        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+      });
+
+      return `
+        <div class="rounded-3xl p-5 text-white shadow-xl ${ev.passed ? 'bg-gradient-to-br from-emerald-600 to-teal-700' : 'bg-gradient-to-br from-rose-600 to-red-800'}">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-widest bg-black/20 px-3 py-1 rounded-full">
+              NZTA Restricted Result
+            </span>
+            <span class="text-xs font-semibold opacity-90">${dateStr}</span>
+          </div>
+          <div class="mt-3 flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center text-2xl">
+              <i class="fa-solid ${ev.passed ? 'fa-circle-check' : 'fa-circle-xmark'}"></i>
+            </div>
+            <div>
+              <h2 class="text-3xl font-black tracking-tight">${ev.passed ? 'PASS' : 'FAIL'}</h2>
+              <p class="text-xs font-medium opacity-95">${test.candidateName} • ${test.routeName}</p>
+            </div>
+          </div>
+
+          ${!ev.passed ? `
+            <div class="mt-3 p-3 rounded-xl bg-black/25 text-xs space-y-1">
+              <div class="font-bold uppercase tracking-wider text-rose-200">Reason(s) for Fail:</div>
+              <ul class="list-disc pl-4 space-y-0.5">
+                ${ev.failReasons.map(r => `<li>${r}</li>`).join('')}
+              </ul>
+            </div>
+          ` : `
+            <div class="mt-3 p-3 rounded-xl bg-black/20 text-xs">
+              Met all NZTA Stage 1 & Stage 2 requirements! Ready for test conditions.
+            </div>
+          `}
+        </div>
+
+        <!-- Key Metrics Grid -->
+        <div class="grid grid-cols-4 gap-2 text-center">
+          <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Task Score</div>
+            <div class="text-lg font-extrabold text-sky-500">${ev.taskScorePct}%</div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="text-[10px] font-bold uppercase text-slate-400">S1 Crit</div>
+            <div class="text-lg font-extrabold">${ev.s1Crit}/1</div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Total Crit</div>
+            <div class="text-lg font-extrabold">${ev.totalCrit}/2</div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
+            <div class="text-[10px] font-bold uppercase text-slate-400">Duration</div>
+            <div class="text-lg font-extrabold font-mono">${formatSeconds(test.elapsedSeconds)}</div>
+          </div>
+        </div>
+
+        <!-- Errors Logged -->
+        ${test.errors.length > 0 ? `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-500">Recorded Errors (${test.errors.length})</h3>
+            ${test.errors.map(e => `
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs flex justify-between items-start gap-2">
+                <div>
+                  <span class="font-extrabold uppercase ${e.type === 'immediate' ? 'text-rose-500' : 'text-amber-500'}">${e.type} (Stage ${e.stage})</span>
+                  <div class="font-semibold">${e.reason}</div>
+                  ${e.note ? `<div class="text-slate-400 italic">"${e.note}"</div>` : ''}
+                </div>
+                <span class="font-mono text-slate-400">${formatSeconds(e.timestampSec)}</span>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <!-- Task-by-Task Breakdown -->
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Assessed Tasks (${test.taskLogs.length})</h3>
+          ${test.taskLogs.length === 0 ? '<p class="text-xs text-slate-400">No individual tasks were logged.</p>' : test.taskLogs.map(t => `
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs space-y-1">
+              <div class="flex justify-between font-bold">
+                <span>${t.taskType} <span class="text-slate-400 font-normal">(Stage ${t.stage})</span></span>
+                <span class="font-mono text-slate-400">${formatSeconds(t.timestampSec)}</span>
+              </div>
+              <div class="text-slate-600 dark:text-slate-300">
+                <strong>Checked:</strong> ${t.checkedItems.length ? t.checkedItems.map(c => CHECK_LABELS[c]).join(', ') : 'None'}
+              </div>
+              ${t.missedChecks.length ? `<div class="text-rose-500 font-semibold"><strong>Missed Required:</strong> ${t.missedChecks.map(c => CHECK_LABELS[c]).join(', ')}</div>` : ''}
+              ${t.faultCriteria.length ? `<div class="text-amber-500 font-semibold"><strong>Criteria Faults:</strong> ${t.faultCriteria.join(', ')}</div>` : ''}
+              ${t.notes ? `<div class="text-slate-400 italic">"${t.notes}"</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+
+        ${isJustFinished ? `
+          <button onclick="resetLiveTabToSetup()" class="touch-btn w-full rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm py-3.5">
+            Done & Return to Start
+          </button>
+        ` : ''}
+      `;
+    }
+
+    // =========================================================================
+    // 8. ROUTE PLANNER CRUD
+    // =========================================================================
+
+    function renderRoutesList() {
+      const container = document.getElementById('routesListContainer');
+      container.innerHTML = appState.routes.map(r => `
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-base">${r.name}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400">
+                ${r.isSystem ? 'Ad-hoc mode • Tap manoeuvres live as you drive' : `Stage 1: ${r.stage1.length} tasks • Stage 2: ${r.stage2.length} tasks`}
+              </p>
+            </div>
+            ${!r.isSystem ? `
+              <div class="flex items-center gap-1.5">
+                <button onclick="openRouteEditor('${r.id}')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-sky-500 flex items-center justify-center" aria-label="Edit Route">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+                <button onclick="duplicateRoute('${r.id}')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center" aria-label="Duplicate Route">
+                  <i class="fa-solid fa-copy"></i>
+                </button>
+                <button onclick="deleteRoute('${r.id}')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-rose-500 flex items-center justify-center" aria-label="Delete Route">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            ` : ''}
+          </div>
+          ${!r.isSystem ? `
+            <div class="pt-1">
+              <button onclick="launchRouteDirectly('${r.id}')" class="touch-btn w-full rounded-xl bg-sky-600/15 hover:bg-sky-600/25 text-sky-600 dark:text-sky-400 font-bold text-xs py-2.5 flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-play"></i> Use This Route in Live Test
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function launchRouteDirectly(routeId) {
+      startLiveTestWithRoute(routeId);
+    }
+
+    function openRouteEditor(routeId = null) {
+      if (routeId) {
+        const existing = appState.routes.find(r => r.id === routeId);
+        appState.editorRoute = JSON.parse(JSON.stringify(existing));
+        document.getElementById('routeEditorTitle').textContent = 'Edit Route';
+      } else {
+        appState.editorRoute = {
+          id: 'route_' + Date.now(),
+          name: '',
+          isSystem: false,
+          stage1: [],
+          stage2: []
+        };
+        document.getElementById('routeEditorTitle').textContent = 'Create New Route';
+      }
+
+      document.getElementById('editRouteName').value = appState.editorRoute.name;
+      appState.editorStage = 1;
+      switchEditorStage(1);
+      document.getElementById('routeEditorCard').classList.remove('hidden');
+      document.getElementById('routeEditorCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function closeRouteEditor() {
+      document.getElementById('routeEditorCard').classList.add('hidden');
+      appState.editorRoute = null;
+    }
+
+    function switchEditorStage(stageNum) {
+      appState.editorStage = stageNum;
+      const t1 = document.getElementById('editorStage1Tab');
+      const t2 = document.getElementById('editorStage2Tab');
+      document.getElementById('editorCurrentStageLabel').textContent = `Stage ${stageNum}`;
+
+      if (stageNum === 1) {
+        t1.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 shadow-sm text-sky-600 dark:text-sky-400';
+        t2.className = 'py-2 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400';
+      } else {
+        t2.className = 'py-2 rounded-lg text-xs font-bold bg-white dark:bg-slate-700 shadow-sm text-sky-600 dark:text-sky-400';
+        t1.className = 'py-2 rounded-lg text-xs font-bold text-slate-500 dark:text-slate-400';
+      }
+      renderEditorCheckpoints();
+    }
+
+    function addCheckpointToEditor() {
+      const taskType = document.getElementById('newCpTaskType').value;
+      const speed = document.getElementById('newCpSpeed').value;
+      const label = document.getElementById('newCpLabel').value.trim();
+
+      const targetList = appState.editorStage === 1 ? appState.editorRoute.stage1 : appState.editorRoute.stage2;
+      targetList.push({
+        id: 'cp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        taskType,
+        speed,
+        label
+      });
+
+      document.getElementById('newCpLabel').value = '';
+      renderEditorCheckpoints();
+    }
+
+    function moveEditorCheckpoint(index, direction) {
+      const list = appState.editorStage === 1 ? appState.editorRoute.stage1 : appState.editorRoute.stage2;
+      const newIndex = index + direction;
+      if (newIndex < 0 || newIndex >= list.length) return;
+      const [moved] = list.splice(index, 1);
+      list.splice(newIndex, 0, moved);
+      renderEditorCheckpoints();
+    }
+
+    function removeEditorCheckpoint(index) {
+      const list = appState.editorStage === 1 ? appState.editorRoute.stage1 : appState.editorRoute.stage2;
+      list.splice(index, 1);
+      renderEditorCheckpoints();
+    }
+
+    function renderEditorCheckpoints() {
+      const list = appState.editorStage === 1 ? appState.editorRoute.stage1 : appState.editorRoute.stage2;
+      const container = document.getElementById('editorCheckpointsList');
+
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-3">No checkpoints in Stage ${appState.editorStage} yet.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map((cp, idx) => `
+        <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between gap-2 text-xs">
+          <div>
+            <span class="font-extrabold text-sky-500 mr-1">${idx + 1}.</span>
+            <span class="font-bold">${cp.taskType}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 ml-1">${cp.speed}</span>
+            ${cp.label ? `<div class="text-slate-500 dark:text-slate-400 pl-4">${cp.label}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" onclick="moveEditorCheckpoint(${idx}, -1)" class="w-7 h-7 rounded bg-white dark:bg-slate-700 text-slate-500"><i class="fa-solid fa-arrow-up"></i></button>
+            <button type="button" onclick="moveEditorCheckpoint(${idx}, 1)" class="w-7 h-7 rounded bg-white dark:bg-slate-700 text-slate-500"><i class="fa-solid fa-arrow-down"></i></button>
+            <button type="button" onclick="removeEditorCheckpoint(${idx})" class="w-7 h-7 rounded bg-rose-500/15 text-rose-500"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveRouteFromEditor() {
+      const name = document.getElementById('editRouteName').value.trim();
+      if (!name) {
+        showToast('Please enter a route name', 'warning');
+        return;
+      }
+      appState.editorRoute.name = name;
+
+      const idx = appState.routes.findIndex(r => r.id === appState.editorRoute.id);
+      if (idx >= 0) {
+        appState.routes[idx] = appState.editorRoute;
+      } else {
+        appState.routes.push(appState.editorRoute);
+      }
+
+      saveRoutes();
+      closeRouteEditor();
+      renderRoutesList();
+      showToast('Route saved!', 'success');
+    }
+
+    function duplicateRoute(routeId) {
+      const orig = appState.routes.find(r => r.id === routeId);
+      if (!orig) return;
+      const copy = JSON.parse(JSON.stringify(orig));
+      copy.id = 'route_' + Date.now();
+      copy.name = orig.name + ' (Copy)';
+      copy.isSystem = false;
+      appState.routes.push(copy);
+      saveRoutes();
+      renderRoutesList();
+      showToast('Route duplicated', 'success');
+    }
+
+    function deleteRoute(routeId) {
+      appState.routes = appState.routes.filter(r => r.id !== routeId);
+      saveRoutes();
+      renderRoutesList();
+      showToast('Route deleted', 'info');
+    }
+
+    // =========================================================================
+    // 9. TEST LIBRARY, ANALYTICS & JSON EXPORT/IMPORT
+    // =========================================================================
+
+    function renderLibraryTab() {
+      document.getElementById('pastTestDetailView').classList.add('hidden');
+      document.getElementById('pastTestsList').classList.remove('hidden');
+      document.getElementById('focusAreasCard').classList.remove('hidden');
+
+      const tests = appState.completedTests;
+      document.getElementById('totalTestsBadge').textContent = `${tests.length} Test${tests.length === 1 ? '' : 's'}`;
+
+      // Compute Focus Areas across all tests
+      const focusContainer = document.getElementById('focusAreasContent');
+      if (tests.length === 0) {
+        focusContainer.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400">Complete a mock test to see missed mirrors, blind spots, and recurring faults.</p>`;
+      } else {
+        const missedCheckCounts = {};
+        const errorReasonCounts = {};
+
+        tests.forEach(t => {
+          t.taskLogs.forEach(log => {
+            log.missedChecks.forEach(chk => {
+              const label = CHECK_LABELS[chk] || chk;
+              missedCheckCounts[label] = (missedCheckCounts[label] || 0) + 1;
+            });
+          });
+          t.errors.forEach(err => {
+            errorReasonCounts[err.reason] = (errorReasonCounts[err.reason] || 0) + 1;
+          });
+        });
+
+        const topMissed = Object.entries(missedCheckCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        const topErrors = Object.entries(errorReasonCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+        focusContainer.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="font-bold text-slate-500 dark:text-slate-400 mb-1">Most Missed Observation</div>
+              ${topMissed.length ? topMissed.map(([k, v]) => `<div class="flex justify-between py-0.5"><span class="font-semibold">${k}</span><span class="text-rose-500 font-bold">${v}x</span></div>`).join('') : '<span class="text-emerald-500 font-semibold">None missed yet!</span>'}
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+              <div class="font-bold text-slate-500 dark:text-slate-400 mb-1">Top Critical / Fail Errors</div>
+              ${topErrors.length ? topErrors.map(([k, v]) => `<div class="flex justify-between py-0.5 gap-2"><span class="font-semibold truncate">${k}</span><span class="text-amber-500 font-bold shrink-0">${v}x</span></div>`).join('') : '<span class="text-emerald-500 font-semibold">Zero errors recorded!</span>'}
+            </div>
+          </div>
+        `;
+      }
+
+      // Render Past Tests Cards
+      const listContainer = document.getElementById('pastTestsList');
+      if (tests.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 text-center space-y-2">
+            <i class="fa-solid fa-folder-open text-2xl text-slate-400"></i>
+            <p class="text-sm font-semibold">No completed mock tests yet</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Run a drive in the Live Test tab to save your first scorecard.</p>
+          </div>
+        `;
+      } else {
+        listContainer.innerHTML = tests.map(t => {
+          const ev = t.evaluation;
+          const dateStr = new Date(t.completedAt || t.startedAt).toLocaleDateString('en-NZ', {
+            day: 'numeric', month: 'short', year: 'numeric'
+          });
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
+              <button onclick="viewPastTestDetail('${t.id}')" class="flex-1 text-left">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold ${ev.passed ? 'bg-emerald-500/20 text-emerald-500' : 'bg-rose-500/20 text-rose-500'}">
+                    ${ev.passed ? 'PASS' : 'FAIL'}
+                  </span>
+                  <span class="text-xs text-slate-400">${dateStr}</span>
+                </div>
+                <div class="font-bold text-sm mt-1">${t.candidateName} — ${t.routeName}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  Score: <strong>${ev.taskScorePct}%</strong> • Crit: <strong>${ev.totalCrit}/2</strong> • Imm: <strong>${ev.immFails}</strong>
+                </div>
+              </button>
+              <button onclick="deletePastTest('${t.id}')" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-rose-500 flex items-center justify-center shrink-0" aria-label="Delete Test">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function viewPastTestDetail(testId) {
+      const test = appState.completedTests.find(t => t.id === testId);
+      if (!test) return;
+
+      document.getElementById('pastTestsList').classList.add('hidden');
+      document.getElementById('focusAreasCard').classList.add('hidden');
+      const detailDiv = document.getElementById('pastTestDetailView');
+      detailDiv.classList.remove('hidden');
+
+      detailDiv.innerHTML = `
+        <button onclick="renderLibraryTab()" class="touch-btn rounded-xl bg-slate-200 dark:bg-slate-800 px-4 py-2 text-xs font-bold flex items-center gap-2">
+          <i class="fa-solid fa-arrow-left"></i> Back to Library
+        </button>
+        ${buildScorecardHTML(test, false)}
+      `;
+    }
+
+    function deletePastTest(testId) {
+      appState.completedTests = appState.completedTests.filter(t => t.id !== testId);
+      saveCompletedTests();
+      renderLibraryTab();
+      showToast('Test record deleted', 'info');
+    }
+
+    function exportDataJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: 'NZTA-Restricted-Tracker-Pre2027',
+        routes: appState.routes,
+        completedTests: appState.completedTests
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nzta-restricted-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup JSON downloaded!', 'success');
+    }
+
+    function importDataJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.routes)) {
+            appState.routes = parsed.routes;
+            saveRoutes();
+          }
+          if (Array.isArray(parsed.completedTests)) {
+            appState.completedTests = parsed.completedTests;
+            saveCompletedTests();
+          }
+          renderHomeRouteCards();
+          renderLibraryTab();
+          showToast('Backup restored successfully!', 'success');
+        } catch (err) {
+          showToast('Invalid JSON backup file', 'danger');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      loadState();
+      renderPreDriveChecklist();
+      renderHomeRouteCards();
+
+      if (appState.activeSession) {
+        enterActiveTestUI();
+      }
+    });
+  </script>
+</body>
+</html>
